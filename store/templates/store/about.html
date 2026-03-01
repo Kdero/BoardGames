@@ -1,0 +1,66 @@
+{% extends 'store/base.html' %}
+{% block title %}О нас{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'store:index' %}">Главная</a>
+  <span class="breadcrumbs__sep">›</span>
+  <span>О нас</span>
+</div>
+
+<div class="info-grid" style="margin-top:24px;">
+  <div>
+    <div class="info-card" style="margin-bottom:24px;">
+      <h1 style="font-size:1.6rem;margin-bottom:16px;color:var(--primary);">🎲 О магазине</h1>
+      <p style="line-height:1.8;margin-bottom:16px;">«Мир Настольных Игр» — это интернет-магазин, где каждый найдёт игру по душе. Мы работаем с 2018 года и за это время помогли тысячам семей открыть для себя радость настольных игр.</p>
+      <p style="line-height:1.8;margin-bottom:16px;">В нашем каталоге — игры для детей и взрослых, от простых карточных игр до сложных стратегий. Мы тщательно отбираем каждую позицию и сотрудничаем только с проверенными издателями.</p>
+      <p style="line-height:1.8;">Наша миссия — сделать досуг интереснее и объединить людей за одним столом.</p>
+    </div>
+
+    <div class="info-card">
+      <h2 style="margin-bottom:16px;color:var(--primary);">🏆 Наши преимущества</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        {% for item in "1234"|make_list %}
+        {% endfor %}
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:1.4rem;flex-shrink:0;">🚚</span>
+          <div><strong>Быстрая доставка</strong><br><span style="color:var(--text-muted);font-size:.9rem;">Доставляем по всей России от 2 до 7 дней</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:1.4rem;flex-shrink:0;">✅</span>
+          <div><strong>Гарантия качества</strong><br><span style="color:var(--text-muted);font-size:.9rem;">Все товары оригинальные, возврат 14 дней</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:1.4rem;flex-shrink:0;">💬</span>
+          <div><strong>Помощь в выборе</strong><br><span style="color:var(--text-muted);font-size:.9rem;">Консультируем по телефону и в чате</span></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;">
+          <span style="font-size:1.4rem;flex-shrink:0;">🎁</span>
+          <div><strong>Подарочная упаковка</strong><br><span style="color:var(--text-muted);font-size:.9rem;">Красиво оформим любой заказ</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h2 style="margin-bottom:20px;color:var(--primary);">📊 В цифрах</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;">
+      <div style="text-align:center;padding:20px;background:var(--bg);border-radius:10px;">
+        <div style="font-size:2rem;font-weight:700;color:var(--primary);">500+</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">Игр в каталоге</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--bg);border-radius:10px;">
+        <div style="font-size:2rem;font-weight:700;color:var(--primary);">12K+</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">Клиентов</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--bg);border-radius:10px;">
+        <div style="font-size:2rem;font-weight:700;color:var(--primary);">7 лет</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">На рынке</div>
+      </div>
+      <div style="text-align:center;padding:20px;background:var(--bg);border-radius:10px;">
+        <div style="font-size:2rem;font-weight:700;color:var(--primary);">200+</div>
+        <div style="font-size:.85rem;color:var(--text-muted);">Городов доставки</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

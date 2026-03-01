@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+{% block title %}Оплата заказа #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="payment-stub">
+  <div class="payment-stub__icon">🏗️</div>
+  <h2>Онлайн-оплата</h2>
+  <p>Оплата заказа <strong>#{{ order.pk }}</strong> на сумму <strong>{{ order.total_price }} ₽</strong></p>
+
+  <div class="payment-stub__note">
+    ⚠️ <strong>Это заглушка платёжной системы.</strong><br><br>
+    Интеграция с реальным платёжным шлюзом (например, ЮKassa, Тинькофф Касса или Stripe) запланирована к реализации в следующей итерации разработки.<br><br>
+    Для подключения потребуется:<br>
+    • Merchant ID и Secret Key от провайдера<br>
+    • Реализация webhook-обработчика для уведомлений<br>
+    • Обновление статуса заказа после успешного платежа
+  </div>
+
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <a href="{% url 'store:index' %}" class="btn btn-primary">← На главную</a>
+    <a href="{% url 'store:catalog' %}" class="btn btn-outline">В каталог</a>
+  </div>
+</div>
+{% endblock %}

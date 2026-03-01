@@ -1,0 +1,84 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Мир Настольных Игр — Настольные игры с доставкой{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="hero" style="margin: 0 -20px;">
+  <h1>Мир Настольных Игр</h1>
+  <p>Более 500 игр для всей семьи — от классических до современных стратегий. Быстрая доставка по всей России.</p>
+  <div class="hero-actions">
+    <a href="{% url 'store:catalog' %}" class="btn btn-accent">Перейти в каталог</a>
+    <a href="{% url 'store:about' %}" class="btn btn-outline" style="border-color:#fff;color:#fff;">О магазине</a>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+{% if categories %}
+<section class="section">
+  <h2 class="section__title"> Категории</h2>
+  <div class="categories-grid">
+    {% for cat in categories %}
+    <a href="{% url 'store:catalog' %}?category={{ cat.slug }}" class="category-card">
+      <div class="category-card__icon">
+        {% if cat.image %}<img src="{{ cat.image.url }}" alt="{{ cat.name }}" style="width:48px;height:48px;object-fit:cover;border-radius:8px;margin:0 auto 8px;">
+        {% else %}{% endif %}
+      </div>
+      <div class="category-card__name">{{ cat.name }}</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- FEATURED -->
+{% if featured %}
+<section class="section">
+  <h2 class="section__title">Рекомендуемые</h2>
+  <div class="products-grid">
+    {% for product in featured %}
+    {% include 'store/_product_card.html' %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<!-- NEW ARRIVALS -->
+{% if new_arrivals %}
+<section class="section">
+  <h2 class="section__title">Новинки</h2>
+  <div class="products-grid">
+    {% for product in new_arrivals %}
+    {% include 'store/_product_card.html' %}
+    {% endfor %}
+  </div>
+  <div style="text-align:center;margin-top:32px;">
+    <a href="{% url 'store:catalog' %}" class="btn btn-primary">Смотреть все игры →</a>
+  </div>
+</section>
+{% endif %}
+
+<!-- PROMO BANNERS -->
+<section class="section">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;">
+    <div style="background:linear-gradient(135deg,#1a3d1c,#2c5f2e);color:#fff;border-radius:16px;padding:32px;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;"></div>
+      <h3 style="margin-bottom:8px;">Быстрая доставка</h3>
+      <p style="opacity:.8;font-size:.9rem;">Доставка по всей России от 2 до 7 дней</p>
+    </div>
+    <div style="background:linear-gradient(135deg,#854d0e,#f4a621);color:#fff;border-radius:16px;padding:32px;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;"></div>
+      <h3 style="margin-bottom:8px;">Подарочная упаковка</h3>
+      <p style="opacity:.9;font-size:.9rem;">Оформим как подарок — бесплатно</p>
+    </div>
+    <div style="background:linear-gradient(135deg,#1e3a5f,#2563eb);color:#fff;border-radius:16px;padding:32px;text-align:center;">
+      <div style="font-size:2.5rem;margin-bottom:12px;"></div>
+      <h3 style="margin-bottom:8px;">Гарантия качества</h3>
+      <p style="opacity:.8;font-size:.9rem;">Возврат в течение 14 дней без вопросов</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

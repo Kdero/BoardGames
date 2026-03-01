@@ -1,0 +1,164 @@
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} — Мир Настольных Игр{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'store:index' %}">Главная</a>
+  <span class="breadcrumbs__sep">›</span>
+  <a href="{% url 'store:catalog' %}">Каталог</a>
+  <span class="breadcrumbs__sep">›</span>
+  <a href="{% url 'store:catalog' %}?category={{ product.category.slug }}">{{ product.category.name }}</a>
+  <span class="breadcrumbs__sep">›</span>
+  <span>{{ product.name }}</span>
+</div>
+
+<section class="section">
+<div class="product-detail">
+  <!-- IMAGES -->
+  <div>
+    <div class="product-detail__img">
+      {% if product.images.exists %}
+        <img id="mainImage" src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+      {% elif product.image %}
+        <img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}">
+      {% else %}
+        <div class="product-detail__img-placeholder">🎲</div>
+      {% endif %}
+    </div>
+    {% if product.images.exists %}
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      {% for img in product.images.all %}
+      <img src="{{ img.image.url }}" style="width:70px;height:70px;object-fit:cover;border-radius:8px;border:2px solid var(--border);cursor:pointer;transition:opacity 0.2s;" alt="" onclick="document.getElementById('mainImage').src=this.src;" onmouseover="this.style.opacity='0.7'" onmouseout="this.style.opacity='1'">
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- INFO -->
+  <div>
+    <div class="product-detail__category">{{ product.category.name }}</div>
+    <h1 class="product-detail__title">{{ product.name }}</h1>
+
+    {% if avg_rating %}
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
+      <span class="stars">{% for i in "12345" %}{% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}</span>
+      <span style="font-weight:600;">{{ avg_rating|floatformat:1 }}</span>
+      <span style="color:var(--text-muted);font-size:.85rem;">({{ product.reviews.count }} отзыв{{ product.reviews.count|pluralize:",,ов" }})</span>
+    </div>
+    {% endif %}
+
+    <div class="product-detail__price">{{ product.price }} ₽</div>
+    {% if product.old_price %}
+    <div class="product-detail__old-price">{{ product.old_price }} ₽&nbsp; <span style="background:var(--danger);color:#fff;padding:2px 7px;border-radius:4px;font-size:.8rem;">-{{ product.discount_percent }}%</span></div>
+    {% endif %}
+
+    <div class="product-detail__specs">
+      <div class="spec-row">
+        <span class="spec-row__label">👥 Игроки</span>
+        <span class="spec-row__value">{{ product.players_min }}–{{ product.players_max }} человек</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-row__label">⏱ Время игры</span>
+        <span class="spec-row__value">{{ product.play_time }} минут</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-row__label">👶 Возраст</span>
+        <span class="spec-row__value">{{ product.age }}</span>
+      </div>
+      <div class="spec-row">
+        <span class="spec-row__label">📦 На складе</span>
+        <span class="spec-row__value" style="color: {% if product.in_stock %}var(--success){% else %}var(--danger){% endif %}">
+          {% if product.in_stock %}✅ Есть ({{ product.stock }} шт.){% else %}❌ Нет в наличии{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <p style="line-height:1.7;color:var(--text-muted);margin-bottom:24px;">{{ product.description }}</p>
+
+    {% if product.in_stock %}
+    <form action="{% url 'store:cart_add' product.pk %}" method="post" class="add-to-cart-form">
+      {% csrf_token %}
+      <label style="font-size:.9rem;font-weight:600;">Количество:</label>
+      <input type="number" name="qty" value="1" min="1" max="{{ product.stock }}" class="qty-input">
+      <button type="submit" class="btn btn-primary">🛒 В корзину</button>
+    </form>
+    {% else %}
+    <div class="btn" style="background:#eee;color:var(--text-muted);cursor:default;">❌ Нет в наличии</div>
+    {% endif %}
+  </div>
+</div>
+</section>
+
+<!-- REVIEWS -->
+<section class="section">
+  <h2 class="section__title">💬 Отзывы</h2>
+
+  {% if avg_rating %}
+  <div class="avg-rating">
+    <span class="avg-rating__number">{{ avg_rating|floatformat:1 }}</span>
+    <div>
+      <div class="stars">{% for i in "12345" %}{% if forloop.counter <= avg_rating|floatformat:"0"|add:"0" %}★{% else %}☆{% endif %}{% endfor %}</div>
+      <div style="font-size:.85rem;color:var(--text-muted);">{{ product.reviews.count }} отзыв{{ product.reviews.count|pluralize:",,ов" }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% for review in reviews %}
+  <div class="review">
+    <div class="review__header">
+      <div class="review__avatar">{{ review.user.username|first|upper }}</div>
+      <div>
+        <div class="review__author">{{ review.user.username }}</div>
+        <div class="review__date">{{ review.created_at|date:"d.m.Y" }}</div>
+      </div>
+      <div class="stars stars-sm" style="margin-left:auto;">
+        {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+      </div>
+    </div>
+    <p style="line-height:1.6;">{{ review.text }}</p>
+  </div>
+  {% empty %}
+  <p style="color:var(--text-muted);">Отзывов пока нет. Будьте первым!</p>
+  {% endfor %}
+
+  <!-- Review form -->
+  {% if user.is_authenticated and not user_review %}
+  <div class="order-card" style="margin-top:32px;">
+    <h3 style="margin-bottom:20px;">✍️ Написать отзыв</h3>
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Оценка</label>
+        <div style="display:flex;gap:16px;">
+          {% for choice in form.rating %}
+          <label style="cursor:pointer;font-size:1.1rem;">{{ choice.tag }} {{ choice.choice_label }}</label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Отзыв</label>
+        <textarea name="text" class="form-control" rows="4" placeholder="Расскажите о впечатлениях от игры..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+    </form>
+  </div>
+  {% elif not user.is_authenticated %}
+  <div style="margin-top:24px;padding:20px;background:var(--bg);border-radius:8px;text-align:center;">
+    <p style="margin-bottom:12px;">Чтобы оставить отзыв, необходимо <a href="{% url 'login' %}?next={{ request.path }}">войти</a> или <a href="{% url 'store:register' %}">зарегистрироваться</a>.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- RELATED -->
+{% if related %}
+<section class="section">
+  <h2 class="section__title">🎯 Похожие игры</h2>
+  <div class="products-grid">
+    {% for product in related %}
+    {% include 'store/_product_card.html' %}
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

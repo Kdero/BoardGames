@@ -1,0 +1,45 @@
+{% extends 'store/base.html' %}
+{% block title %}Профиль — {{ user.username }}{% endblock %}
+{% block content %}
+<div class="profile-header">
+  <div class="profile-avatar">{{ user.username|first|upper }}</div>
+  <div>
+    <h2>{{ user.username }}</h2>
+    <p>{{ user.email|default:"Email не указан" }}</p>
+  </div>
+</div>
+
+<h2 class="section__title">📋 Мои заказы</h2>
+
+{% if orders %}
+<table class="cart-table">
+  <thead>
+    <tr>
+      <th>№</th>
+      <th>Дата</th>
+      <th>Сумма</th>
+      <th>Статус</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td>#{{ order.pk }}</td>
+      <td>{{ order.created_at|date:"d.m.Y H:i" }}</td>
+      <td><strong>{{ order.total_price }} ₽</strong></td>
+      <td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+      <td><a href="{% url 'store:order_detail' order.pk %}" class="btn btn-outline btn-sm">Подробнее</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty-state">
+  <div class="empty-state__icon">📦</div>
+  <h3>Заказов пока нет</h3>
+  <p>Самое время что-нибудь купить!</p>
+  <a href="{% url 'store:catalog' %}" class="btn btn-primary">Перейти в каталог</a>
+</div>
+{% endif %}
+{% endblock %}

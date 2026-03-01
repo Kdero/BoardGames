@@ -1,0 +1,26 @@
+{% extends 'store/base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h2>🔑 Вход в аккаунт</h2>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div class="message message-error">Неверный логин или пароль</div>
+    {% endif %}
+    <div class="form-group">
+      <label>Логин</label>
+      <input class="form-control" type="text" name="username" autofocus required>
+    </div>
+    <div class="form-group">
+      <label>Пароль</label>
+      <input class="form-control" type="password" name="password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button type="submit" class="btn btn-primary btn-block">Войти</button>
+  </form>
+  <p style="text-align:center;margin-top:16px;font-size:.9rem;color:var(--text-muted);">
+    Нет аккаунта? <a href="{% url 'store:register' %}">Зарегистрироваться</a>
+  </p>
+</div>
+{% endblock %}

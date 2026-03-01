@@ -1,0 +1,115 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Каталог — Мир Настольных Игр{% endblock %}
+
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'store:index' %}">Главная</a>
+  <span class="breadcrumbs__sep">›</span>
+  <span>Каталог{% if active_category %}: {{ active_category.name }}{% endif %}</span>
+</div>
+
+<div class="catalog-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <form method="get" action="">
+      <h3>Поиск</h3>
+      <div class="form-group">
+        <input class="form-control" type="text" name="q" value="{{ query }}" placeholder="Название игры...">
+      </div>
+
+      <h3>Категория</h3>
+      <div class="form-group">
+        <select class="form-control" name="category">
+          <option value="">Все категории</option>
+          {% for cat in categories %}
+          <option value="{{ cat.slug }}" {% if active_category.slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <h3>Цена, ₽</h3>
+      <div class="form-group">
+        <div class="price-range">
+          <input class="form-control" type="number" name="min_price" value="{{ min_price }}" placeholder="от">
+          <span>—</span>
+          <input class="form-control" type="number" name="max_price" value="{{ max_price }}" placeholder="до">
+        </div>
+      </div>
+
+      <h3>Количество игроков</h3>
+      <div class="form-group">
+        <input class="form-control" type="number" name="players" value="{{ players }}" placeholder="Например: 4" min="1">
+      </div>
+
+      <h3>Возраст</h3>
+      <div class="form-group">
+        <select class="form-control" name="age">
+          <option value="">Любой</option>
+          {% for code, label in age_choices %}
+          <option value="{{ code }}" {% if age == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <h3>Сортировка</h3>
+      <div class="form-group">
+        <select class="form-control" name="sort">
+          <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Сначала новые</option>
+          <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Цена: по возрастанию</option>
+          <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Цена: по убыванию</option>
+          <option value="name" {% if sort == 'name' %}selected{% endif %}>По названию</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Применить фильтры</button>
+      <a href="{% url 'store:catalog' %}" class="btn btn-outline btn-block" style="margin-top:8px;">Сбросить</a>
+    </form>
+  </aside>
+
+  <!-- PRODUCTS -->
+  <div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:8px;">
+      <h1 style="font-size:1.4rem;font-weight:700;color:var(--primary-dark);">
+        {% if active_category %}{{ active_category.name }}{% else %}Все настольные игры{% endif %}
+      </h1>
+      <span style="color:var(--text-muted);font-size:.9rem;">Найдено: {{ page.paginator.count }}</span>
+    </div>
+
+    {% if page.object_list %}
+    <div class="products-grid">
+      {% for product in page %}
+      {% include 'store/_product_card.html' %}
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page.has_other_pages %}
+    <div class="pagination">
+      {% if page.has_previous %}
+        <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page.previous_page_number }}">‹</a>
+      {% endif %}
+      {% for num in page.paginator.page_range %}
+        {% if page.number == num %}
+          <span class="current">{{ num }}</span>
+        {% elif num > page.number|add:'-3' and num < page.number|add:'3' %}
+          <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ num }}">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+      {% if page.has_next %}
+        <a href="?{% for k,v in request.GET.items %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page.next_page_number }}">›</a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state__icon">🎲</div>
+      <h3>Игры не найдены</h3>
+      <p>Попробуйте изменить параметры фильтров</p>
+      <a href="{% url 'store:catalog' %}" class="btn btn-primary">Сбросить фильтры</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

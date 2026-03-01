@@ -1,0 +1,42 @@
+<div class="product-card">
+  <a href="{{ product.get_absolute_url }}" class="product-card__img">
+    {% if product.images.all %}
+      <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% elif product.image %}
+      <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}
+      <div class="product-card__img-placeholder">🎲</div>
+    {% endif %}
+    {% if product.discount_percent %}
+      <span class="badge badge-sale">-{{ product.discount_percent }}%</span>
+    {% elif not product.in_stock %}
+      <span class="badge badge-out">Нет в наличии</span>
+    {% endif %}
+  </a>
+  <div class="product-card__body">
+    <div class="product-card__category">{{ product.category.name }}</div>
+    <a href="{{ product.get_absolute_url }}" class="product-card__name">{{ product.name }}</a>
+    <div class="product-card__meta">
+      <span>👥 {{ product.players_min }}–{{ product.players_max }}</span>
+      <span>⏱ {{ product.play_time }} мин</span>
+      <span>👶 {{ product.age }}</span>
+    </div>
+    <div class="product-card__price-row">
+      <span class="product-card__price">{{ product.price }} ₽</span>
+      {% if product.old_price %}
+        <span class="product-card__old-price">{{ product.old_price }} ₽</span>
+      {% endif %}
+    </div>
+    <div class="product-card__actions">
+      {% if product.in_stock %}
+      <form action="{% url 'store:cart_add' product.pk %}" method="post" style="flex:1;">
+        {% csrf_token %}
+        <input type="hidden" name="qty" value="1">
+        <button type="submit" class="btn btn-primary btn-sm btn-block">🛒 В корзину</button>
+      </form>
+      {% else %}
+      <span class="btn btn-sm btn-block" style="background:#eee;color:var(--text-muted);cursor:default;">Нет в наличии</span>
+      {% endif %}
+    </div>
+  </div>
+</div>

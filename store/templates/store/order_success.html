@@ -1,0 +1,38 @@
+{% extends 'store/base.html' %}
+{% block title %}Заказ оформлен!{% endblock %}
+{% block content %}
+<div class="success-page">
+  <div class="success-icon">🎉</div>
+  <h1>Заказ оформлен!</h1>
+  <p>Спасибо за покупку! Ваш заказ <strong>#{{ order.pk }}</strong> принят.<br>
+  Мы свяжемся с вами по телефону или email для подтверждения.</p>
+
+  <div class="order-card" style="text-align:left;margin-bottom:24px;">
+    <div class="cart-summary__row">
+      <span>Получатель:</span>
+      <span>{{ order.first_name }} {{ order.last_name }}</span>
+    </div>
+    <div class="cart-summary__row">
+      <span>Email:</span>
+      <span>{{ order.email }}</span>
+    </div>
+    <div class="cart-summary__row">
+      <span>Телефон:</span>
+      <span>{{ order.phone }}</span>
+    </div>
+    <div class="cart-summary__row">
+      <span>Адрес:</span>
+      <span>{{ order.address }}</span>
+    </div>
+    <div class="cart-summary__total">
+      <span>Итого:</span>
+      <span>{{ order.total_price }} ₽</span>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+    <a href="{% url 'store:payment_stub' order.pk %}" class="btn btn-accent">💳 Оплатить онлайн</a>
+    <a href="{% url 'store:index' %}" class="btn btn-outline">← На главную</a>
+  </div>
+</div>
+{% endblock %}

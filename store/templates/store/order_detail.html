@@ -1,0 +1,47 @@
+{% extends 'store/base.html' %}
+{% block title %}Заказ #{{ order.pk }}{% endblock %}
+{% block content %}
+<div class="breadcrumbs">
+  <a href="{% url 'store:profile' %}">Профиль</a>
+  <span class="breadcrumbs__sep">›</span>
+  <span>Заказ #{{ order.pk }}</span>
+</div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin:24px 0 20px;flex-wrap:wrap;gap:12px;">
+  <h1 style="font-size:1.6rem;font-weight:700;">Заказ #{{ order.pk }}</h1>
+  <span class="status-badge status-{{ order.status }}" style="font-size:.95rem;padding:6px 14px;">{{ order.get_status_display }}</span>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" class="info-grid">
+  <div class="order-card">
+    <h3 style="margin-bottom:16px;">Данные получателя</h3>
+    <div class="cart-summary__row"><span>Имя:</span><span>{{ order.first_name }} {{ order.last_name }}</span></div>
+    <div class="cart-summary__row"><span>Email:</span><span>{{ order.email }}</span></div>
+    <div class="cart-summary__row"><span>Телефон:</span><span>{{ order.phone }}</span></div>
+    <div class="cart-summary__row"><span>Адрес:</span><span>{{ order.address }}</span></div>
+    {% if order.comment %}<div class="cart-summary__row"><span>Комментарий:</span><span>{{ order.comment }}</span></div>{% endif %}
+    <div class="cart-summary__row"><span>Дата:</span><span>{{ order.created_at|date:"d.m.Y H:i" }}</span></div>
+  </div>
+
+  <div class="order-card">
+    <h3 style="margin-bottom:16px;">Состав заказа</h3>
+    {% for item in order.items.all %}
+    <div class="cart-summary__row">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <span>{{ item.subtotal }} ₽</span>
+    </div>
+    {% endfor %}
+    <div class="cart-summary__total">
+      <span>Итого:</span>
+      <span>{{ order.total_price }} ₽</span>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:20px;display:flex;gap:12px;">
+  <a href="{% url 'store:profile' %}" class="btn btn-outline">← К заказам</a>
+  {% if order.status == 'new' %}
+  <a href="{% url 'store:payment_stub' order.pk %}" class="btn btn-accent">💳 Оплатить</a>
+  {% endif %}
+</div>
+{% endblock %}
